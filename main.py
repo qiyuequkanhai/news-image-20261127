@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Entry point for make.fun news-image-20261127.
 
-Pure Python standard library only. Generates entry.png in this repo's
-root directory and copies it to $MAKEFUN_OUTPUT_DIR/entry.png.
+Pure Python standard library only. Generates entry.png directly in
+$MAKEFUN_OUTPUT_DIR/entry.png (the grader runs with the repository
+read-only, so nothing is written into the repo itself).
 Deterministic: no network, no randomness, no timestamps.
 Running this script twice produces byte-identical output.
 """
 
 import os
-import shutil
 import subprocess
 import sys
 
@@ -21,14 +21,13 @@ def main():
         print("MAKEFUN_OUTPUT_DIR is not set", file=sys.stderr)
         return 1
 
-    entry = os.path.join(HERE, "entry.png")
+    os.makedirs(out_dir, exist_ok=True)
     builder = os.path.join(HERE, "tools", "build_image.py")
-    rc = subprocess.call([sys.executable, builder, entry])
+    rc = subprocess.call(
+        [sys.executable, builder, os.path.join(out_dir, "entry.png")])
     if rc != 0:
         return rc
 
-    os.makedirs(out_dir, exist_ok=True)
-    shutil.copyfile(entry, os.path.join(out_dir, "entry.png"))
     print("entry.png -> %s" % os.path.join(out_dir, "entry.png"))
     return 0
 
